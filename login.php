@@ -1,6 +1,13 @@
-<?php include 'include/header.php';?>
+<?php
+session_start();
 
-<?php include 'include/db.php'; ?>
+include 'include/header.php';
+include 'include/db.php';
+
+$message = "";
+?>
+
+<link rel="stylesheet" href="css/auth-style.css">
 
 <?php
 
@@ -9,17 +16,34 @@ if (isset($_POST['login'])) {
     $email = $_POST['email'];
     $password = $_POST['password'];
 
-    $sql = "SELECT * FROM users WHERE email='$email' AND password='$password'";
+    $sql = "SELECT * FROM users WHERE email='$email' AND PASSWORD = 'password'";
     $result = $conn->query($sql);
 
     if ($result->num_rows > 0) {
 
-        header("Location: index.php");
-        exit();
+        $row = $result->fetch_assoc();
+
+        if (password_verify($password, $row['password'])) {
+
+            $_SESSION['fullname'] = $row['fullname'];
+            $_SESSION['email'] = $row['email'];
+
+            header("Location: dashboard.php");
+            exit();
+
+        } else {
+
+            $message = "<div class='alert alert-danger text-center'>
+                Invalid Email or Password
+            </div>";
+
+        }
 
     } else {
 
-        echo "<script>alert('Invalid Email or Password');</script>";
+        $message = "<div class='alert alert-danger text-center'>
+            Invalid Email or Password
+        </div>";
 
     }
 
@@ -27,72 +51,128 @@ if (isset($_POST['login'])) {
 
 ?>
 
-<body class="bg-gradient-primary">
+<body class="auth-page">
+<div class="auth-container">
 
-    <div class="container">
+    <div class="auth-card">
 
-        <!-- Outer Row -->
-        <div class="row justify-content-center">
+        <!-- Left Side -->
+        <div class="auth-left">
 
-            <div class="col-xl-10 col-lg-12 col-md-9">
+            <div class="brand">
+                <i class="fas fa-layer-group"></i>
+                <span>SB Admin 2</span>
+            </div>
 
-                <div class="card o-hidden border-0 shadow-lg my-5">
-                    <div class="card-body p-0">
-                        <!-- Nested Row within Card Body -->
-                        <div class="row">
-                            <div class="col-lg-6 d-none d-lg-block bg-login-image"></div>
-                            <div class="col-lg-6">
-                                <div class="p-5">
-                                    <div class="text-center">
-                                        <h1 class="h4 text-gray-900 mb-4">Welcome Back!</h1>
-                                    </div>
-                                    <form class="user" method="POST">
-                                        <div class="form-group">
-                                            <input type="email" class="form-control form-control-user"
-                                                id="exampleInputEmail" aria-describedby="emailHelp"
-                                                name="email"
-                                                placeholder="Enter Email Address...">
-                                        </div>
-                                        <div class="form-group">
-                                            <input type="password" class="form-control form-control-user"
-                                                id="exampleInputPassword" name="password" placeholder="Password">
-                                        </div>
-                                        <div class="form-group">
-                                            <div class="custom-control custom-checkbox small">
-                                                <input type="checkbox" class="custom-control-input" id="customCheck">
-                                                <label class="custom-control-label" for="customCheck">Remember
-                                                    Me</label>
-                                            </div>
-                                        </div>
-                                        <button type="submit" name="login" class="btn btn-primary btn-user btn-block">
-                                            Login
-                                        </button>
-                                        <hr>
-                                        <a href="index.php" class="btn btn-google btn-user btn-block">
-                                            <i class="fab fa-google fa-fw"></i> Login with Google
-                                        </a>
-                                        <a href="index.php" class="btn btn-facebook btn-user btn-block">
-                                            <i class="fab fa-facebook-f fa-fw"></i> Login with Facebook
-                                        </a>
-                                    </form>
-                                    <hr>
-                                    <div class="text-center">
-                                        <a class="small" href="forgot-password.php">Forgot Password?</a>
-                                    </div>
-                                    <div class="text-center">
-                                        <a class="small" href="register.php">Create an Account!</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="welcome-content">
+                <h2>Welcome Back!</h2>
+                <p>
+                    Welcome back! Please login to your account
+                    and continue where you left off
+                </p>
+            </div>
+
+            <div class="auth-decoration">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+
+        </div>
+
+        <!-- Right Side -->
+        <div class="auth-right">
+
+            <div class="login-header">
+                <h1>Sign In</h1>
+                <p>Enter your account details to continue</p>
+            </div>
+
+            <?php echo $message; ?>
+
+            <form class="auth-form" method="POST">
+
+                <div class="input-group-custom">
+
+                    <i class="fas fa-envelope"></i>
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Email Address"
+                        required
+                    >
+
                 </div>
+
+                <div class="input-group-custom">
+
+                    <i class="fas fa-lock"></i>
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        required
+                    >
+
+                </div>
+
+                <div class="auth-options">
+
+                    <label>
+                        <input type="checkbox">
+                        Remember Me
+                    </label>
+
+                    <a href="forgot-password.php">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+                <button
+                    type="submit"
+                    name="login"
+                    class="auth-submit"
+                >
+                    Login
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <div class="social-buttons">
+
+                <a href="index.php" class="social-btn google">
+                    <i class="fab fa-google"></i>
+                    Continue with Google
+                </a>
+
+                <a href="index.php" class="social-btn facebook">
+                    <i class="fab fa-facebook-f"></i>
+                    Continue with Facebook
+                </a>
+
+            </div>
+
+            <div class="register-link">
+
+                Don't have an account?
+
+                <a href="register.php">
+                    Create an Account
+                </a>
 
             </div>
 
         </div>
 
     </div>
+
+</div>
 
     <!-- Bootstrap core JavaScript-->
     <?php include 'include/scripts.php';?>

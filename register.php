@@ -1,7 +1,14 @@
-<?php include 'include/header.php';?>
-<?php include 'include/db.php';?>
+<?php
+session_start();
+include 'include/header.php';
+include 'include/db.php';
+?>
+
+<link rel="stylesheet" href="css/auth-style.css">
+
 
 <?php
+$message = "";
 
 if (isset($_POST['register'])) {
 
@@ -10,89 +17,218 @@ if (isset($_POST['register'])) {
     $fullname = $firstname . " " . $lastname;
     $email = $_POST['email'];
     $password = $_POST['password'];
+    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
     $repassword = $_POST['repassword'];
 
     if ($password == $repassword) {
 
-        $sql = "INSERT INTO users(fullname,email,password)
-                VALUES('$fullname','$email','$password')";
+        $check = "SELECT * FROM users WHERE email='$email'";
+        $result = $conn->query($check);
 
-        if ($conn->query($sql)) {
-            echo "<script>alert('Registered Successfully');</script>";
+        if ($result->num_rows > 0) {
+
+            $message = "<div class='alert alert-danger'>
+                This email is already registered.
+            </div>";
+
         } else {
-            echo "<script>alert('Error');</script>";
+
+            $sql = "INSERT INTO users(fullname,email,password)
+                    VALUES('$fullname','$email','$hashed_password')";
+
+            if ($conn->query($sql)) {
+                $_SESSION['fullname'] = $fullname;
+                $_SESSION['email'] = $email;
+                header("Location: dashboard.php");
+                exit();
+
+            } else {
+
+                $message = "<div class='alert alert-danger'>
+                    Error while registering.
+                </div>";
+
+            }
         }
 
     } else {
-        echo "<script>alert('Passwords do not match');</script>";
+
+        $message = "<div class='alert alert-danger'>
+            Passwords do not match.
+        </div>";
+
     }
 
 }
 ?>
 
-<body class="bg-gradient-primary">
+<body class="auth-page">
+<div class="auth-container">
 
-    <div class="container">
+    <div class="auth-card">
 
-        <div class="card o-hidden border-0 shadow-lg my-5">
-            <div class="card-body p-0">
-                <!-- Nested Row within Card Body -->
-                <div class="row">
-                    <div class="col-lg-5 d-none d-lg-block bg-register-image"></div>
-                    <div class="col-lg-7">
-                        <div class="p-5">
-                            <div class="text-center">
-                                <h1 class="h4 text-gray-900 mb-4">Create an Account!</h1>
-                            </div>
-                            <form class="user" method="POST" action="">
-                                <div class="form-group row">
-                                    <div class="col-sm-6 mb-3 mb-sm-0">
-                                        <input type="text" class="form-control form-control-user"
-                                            id="exampleFirstName"
-                                            name="firstname"
-                                            placeholder="First Name">
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <input type="text" class="form-control form-control-user" id="exampleLastName"
-                                            name="lastname" placeholder="Last Name">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <input type="email" class="form-control form-control-user" id="exampleInputEmail"
-                                        name="email" placeholder="Email Address">
-                                </div>
-                                <div class="form-group row">
-                                    <div class="col-sm-6 mb-3 mb-sm-0">
-                                        <input type="password" class="form-control form-control-user"
-                                            id="exampleInputPassword" name="password" placeholder="Password">
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <input type="password" class="form-control form-control-user"
-                                            id="exampleRepeatPassword" name="repassword" placeholder="Repeat Password">
-                                    </div>
-                                </div>
-                                <button type="submit" name="register" class="btn btn-primary btn-user btn-block">
-                                    Register Account
-                                </button>
-                                <hr>
-                                <a href="index.html" class="btn btn-google btn-user btn-block">
-                                    <i class="fab fa-google fa-fw"></i> Register with Google
-                                </a>
-                                <a href="index.html" class="btn btn-facebook btn-user btn-block">
-                                    <i class="fab fa-facebook-f fa-fw"></i> Register with Facebook
-                                </a>
-                            </form>
-                            <hr>
-                            <div class="text-center">
-                                <a class="small" href="forgot-password.html">Forgot Password?</a>
-                            </div>
-                            <div class="text-center">
-                                <a class="small" href="login.html">Already have an account? Login!</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Left Side -->
+        <div class="auth-left">
+
+            <div class="brand">
+                <i class="fas fa-layer-group"></i>
+                <span>SB Admin 2</span>
             </div>
+
+            <div class="welcome-content">
+                <h2>Create Account</h2>
+
+                <p>
+                    Create your account and get started.
+                    Fill in your information to continue.
+                </p>
+            </div>
+
+            <div class="auth-decoration">
+                <i class="fas fa-user-plus"></i>
+            </div>
+
+        </div>
+
+        <!-- Right Side -->
+        <div class="auth-right">
+
+            <div class="login-header">
+                <h1>Sign Up</h1>
+                <p>Create a new account to get started</p>
+            </div>
+
+            <!-- Registration Message -->
+            <?php echo $message; ?>
+
+            <form class="auth-form" method="POST">
+
+                <!-- First Name & Last Name -->
+                <div class="row">
+
+                    <div class="col-md-6">
+
+                        <div class="input-group-custom">
+
+                            <i class="fas fa-user"></i>
+
+                            <input
+                                type="text"
+                                name="firstname"
+                                placeholder="First Name"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="input-group-custom">
+
+                            <i class="fas fa-user"></i>
+
+                            <input
+                                type="text"
+                                name="lastname"
+                                placeholder="Last Name"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Email -->
+                <div class="input-group-custom">
+
+                    <i class="fas fa-envelope"></i>
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Email Address"
+                        required
+                    >
+
+                </div>
+
+                <!-- Password -->
+                <div class="input-group-custom">
+
+                    <i class="fas fa-lock"></i>
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        required
+                    >
+
+                </div>
+
+                <!-- Repeat Password -->
+                <div class="input-group-custom">
+
+                    <i class="fas fa-lock"></i>
+
+                    <input
+                        type="password"
+                        name="repassword"
+                        placeholder="Repeat Password"
+                        required
+                    >
+
+                </div>
+
+                <!-- Register Button -->
+                <button
+                    type="submit"
+                    name="register"
+                    class="auth-submit"
+                >
+                    Create Account
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <div class="divider">
+                <span>OR</span>
+            </div>
+
+            <!-- Social Buttons -->
+            <div class="social-buttons">
+
+                <a href="index.php" class="social-btn google">
+                    <i class="fab fa-google"></i>
+                    Sign up with Google
+                </a>
+
+                <a href="index.php" class="social-btn facebook">
+                    <i class="fab fa-facebook-f"></i>
+                    Sign up with Facebook
+                </a>
+
+            </div>
+
+            <div class="register-link">
+
+                Already have an account?
+
+                <a href="login.php">
+                    Sign In
+                </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
 
     </div>
